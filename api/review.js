@@ -36,7 +36,12 @@ function imgBlock(dataUrlOrB64, mediaType) {
 export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ error: "POST만 지원합니다" });
   if (!process.env.ACCESS_CODE) return res.status(503).json({ error: "서버에 ACCESS_CODE가 설정되지 않았습니다 (Vercel 환경변수)" });
-  if (!codeOk(req.headers["x-access-code"])) return res.status(401).json({ error: "접속 코드가 맞지 않습니다" });
+  if (!codeOk(req.headers["x-access-code"])) {
+    let g = String(req.headers["x-access-code"] || "");
+    try { g = decodeURIComponent(g); } catch {}
+    const gl = [...g.normalize("NFKC").trim()].length, wl = [...process.env.ACCESS_CODE.normalize("NFKC").trim()].length;
+    return res.status(401).json({ error: `접속 코드가 맞지 않습니다 (입력 ${gl}자, 서버 설정 ${wl}자)` });
+  }
   if (!process.env.ANTHROPIC_API_KEY) return res.status(503).json({ error: "서버에 ANTHROPIC_API_KEY가 설정되지 않았습니다 (Vercel 환경변수)" });
 
   const b = req.body || {};

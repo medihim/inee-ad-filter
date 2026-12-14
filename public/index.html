@@ -98,7 +98,7 @@ button.big{width:100%;padding:15px;font-size:16px}
 </style>
 </head>
 <body>
-<div class="top"><span>INEE CLINIC · 운영 도구</span><span style="display:flex;gap:14px;align-items:center"><label for="code" style="font-size:12.5px">접속 코드</label><input id="code" type="password" autocomplete="current-password" style="width:150px;padding:5px 8px;font-size:14px;border-radius:4px;border:1px solid #8C6F57;background:#1c1510;color:#F2ECE3"><a href="https://claude.ai/artifact/DqX1drTnpvoSszGg6Fi3kZ">자료실</a></span></div>
+<div class="top"><span>INEE CLINIC · 운영 도구</span><span style="display:flex;gap:14px;align-items:center"><label for="code" style="font-size:12.5px">접속 코드</label><input id="code" type="password" autocomplete="off" data-lpignore="true" data-1p-ignore spellcheck="false" style="width:150px;padding:5px 8px;font-size:14px;border-radius:4px;border:1px solid #8C6F57;background:#1c1510;color:#F2ECE3"><button type="button" id="codeShow" style="font:inherit;font-size:12px;background:none;border:1px solid #8C6F57;color:#F2ECE3;border-radius:4px;padding:3px 8px;cursor:pointer">보기</button><a href="https://claude.ai/artifact/DqX1drTnpvoSszGg6Fi3kZ">자료실</a></span></div>
 <div id="setup" class="notice" hidden style="border-radius:0;margin:0"></div>
 <div class="wrap">
 <h1>의료광고 소재 심의 필터</h1>
@@ -379,6 +379,7 @@ wire('lDrop','lFile',land,6,'lThumbs',false);
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));$('tImg').hidden=b.dataset.t!=='img';$('tUrl').hidden=b.dataset.t!=='url'});
 
 const codeEl=$('code');try{codeEl.value=localStorage.getItem('inee-filter-code')||''}catch(e){}
+$('codeShow').onclick=()=>{const t=codeEl.type==='password';codeEl.type=t?'text':'password';$('codeShow').textContent=t?'숨기기':'보기'};
 codeEl.oninput=()=>{try{localStorage.setItem('inee-filter-code',codeEl.value)}catch(e){}};
 fetch('/api/health').then(r=>r.json()).then(h=>{const miss=[];if(!h.apiKey)miss.push('ANTHROPIC_API_KEY');if(!h.accessCode)miss.push('ACCESS_CODE');
   if(miss.length){const n=$('setup');n.hidden=false;n.textContent='설정이 끝나지 않았습니다: Vercel 프로젝트 Settings → Environment Variables에 '+miss.join(', ')+' 를 넣고 다시 배포하세요.'}}).catch(()=>{});
