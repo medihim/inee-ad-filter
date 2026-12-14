@@ -391,7 +391,7 @@ $('run').onclick=async()=>{
   $('run').disabled=true;const notes=[];let ai=null;
   try{
     prog(steps,0);
-    const url=$('url').value.trim();
+    let url=$('url').value.trim();if(url&&!/^[a-z][a-z0-9+.-]*:\/\//i.test(url))url='https://'+url.replace(/^\/+/,'');
     let dText=$('copy').value.trim(),lText=$('landing').value.trim();
     let vis=[...document.querySelectorAll('#vis input:checked')].map(i=>i.value);
     let dB=draft.flatMap(x=>x.blobs).slice(0,8),lB=land.flatMap(x=>x.blobs).slice(0,6);

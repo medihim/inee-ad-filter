@@ -42,7 +42,8 @@ export default async function handler(req, res) {
   const b = req.body || {};
   const draft = Array.isArray(b.draftImages) ? b.draftImages.slice(0, MAX_DRAFT) : [];
   const landImgs = Array.isArray(b.landingImages) ? b.landingImages.slice(0, MAX_LANDING) : [];
-  const url = typeof b.landingUrl === "string" ? b.landingUrl.trim() : "";
+  let url = typeof b.landingUrl === "string" ? b.landingUrl.trim() : "";
+  if (url && !/^[a-z][a-z0-9+.-]*:\/\//i.test(url)) url = "https://" + url.replace(/^\/+/, "");
 
   let landing = null, landingError = "";
   if (url) {
