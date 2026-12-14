@@ -399,6 +399,8 @@ $('run').onclick=async()=>{
     const size=()=>[...dB,...lB].reduce((s,x)=>s+x.length,0);
     if(size()>3800000)notes.push('이미지 용량이 커서 일부 컷을 빼고 보냈습니다.');
     while(size()>3800000&&(dB.length>1||lB.length>1)){if(lB.length>=dB.length)lB.pop();else dB.pop()}
+    if((dB.length||lB.length||url)&&!codeEl.value.trim()){codeEl.focus();codeEl.style.outline='3px solid #D24A1E';renderFail(['화면 맨 위 검은 띠 오른쪽의 "접속 코드" 칸이 비어 있습니다. Vercel에 넣은 코드를 입력하세요.']);return}
+    codeEl.style.outline='';
     if(dB.length||lB.length||url){
       prog(steps,1);
       try{
