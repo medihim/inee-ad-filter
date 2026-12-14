@@ -20,7 +20,9 @@ const MAX_DRAFT = 8, MAX_LANDING = 6, MAX_URL_IMAGES = 6;
 function codeOk(given) {
   const want = process.env.ACCESS_CODE || "";
   if (!want || typeof given !== "string") return false;
-  const a = Buffer.from(given), b = Buffer.from(want);
+  let g = given;
+  try { g = decodeURIComponent(given); } catch {}
+  const a = Buffer.from(g.normalize("NFKC").trim()), b = Buffer.from(want.normalize("NFKC").trim());
   return a.length === b.length && timingSafeEqual(a, b);
 }
 

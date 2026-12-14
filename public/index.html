@@ -167,6 +167,7 @@ button.big{width:100%;padding:15px;font-size:16px}
 <div id="out" hidden>
 <div id="notes"></div>
 <div class="verdict" id="verdict"><div class="k">예상 결과</div><div class="v" id="vv"></div><p id="vp"></p></div>
+<div id="rbody">
 <div class="counts" id="counts"></div>
 <div class="sum" id="aisum" hidden style="background:var(--bg);border-left:3px solid var(--sig);padding:10px 14px;margin:0 0 6px;font-size:14.5px"></div>
 <h3>걸린 항목과 대체 문구</h3>
@@ -178,6 +179,7 @@ button.big{width:100%;padding:15px;font-size:16px}
 <h3>보고용 텍스트</h3>
 <textarea class="out" id="report" readonly></textarea>
 <div class="btns" style="margin-top:8px"><button class="b ghost" id="copyr">복사</button></div>
+</div>
 </div>
 </section>
 </div>
@@ -377,7 +379,7 @@ wire('lDrop','lFile',land,6,'lThumbs',false);
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));$('tImg').hidden=b.dataset.t!=='img';$('tUrl').hidden=b.dataset.t!=='url'});
 
 const codeEl=$('code');try{codeEl.value=localStorage.getItem('inee-filter-code')||''}catch(e){}
-codeEl.onchange=()=>{try{localStorage.setItem('inee-filter-code',codeEl.value)}catch(e){}};
+codeEl.oninput=()=>{try{localStorage.setItem('inee-filter-code',codeEl.value)}catch(e){}};
 fetch('/api/health').then(r=>r.json()).then(h=>{const miss=[];if(!h.apiKey)miss.push('ANTHROPIC_API_KEY');if(!h.accessCode)miss.push('ACCESS_CODE');
   if(miss.length){const n=$('setup');n.hidden=false;n.textContent='설정이 끝나지 않았습니다: Vercel 프로젝트 Settings → Environment Variables에 '+miss.join(', ')+' 를 넣고 다시 배포하세요.'}}).catch(()=>{});
 
@@ -399,7 +401,7 @@ $('run').onclick=async()=>{
     if(dB.length||lB.length||url){
       prog(steps,1);
       try{
-        const r=await fetch('/api/review',{method:'POST',headers:{'content-type':'application/json','x-access-code':codeEl.value},
+        const r=await fetch('/api/review',{method:'POST',headers:{'content-type':'application/json','x-access-code':encodeURIComponent(codeEl.value.normalize('NFKC').trim())},
           body:JSON.stringify({media:$('media').selectedOptions[0].text,region:$('region').selectedOptions[0].text,draftImages:dB,landingImages:lB,landingUrl:url,draftText:dText,landingText:lText})});
         const j=await r.json().catch(()=>({error:'서버 응답을 읽지 못했습니다 ('+r.status+')'}));
         if(!r.ok){notes.push(j.error||('서버 오류 '+r.status));if(j.landing&&j.landing.error)notes.push('랜딩 URL: '+j.landing.error)}
@@ -407,6 +409,7 @@ $('run').onclick=async()=>{
           if(j.landing){if(j.landing.ok)notes.push(`랜딩 URL을 읽었습니다: ${j.landing.title||j.landing.url} (본문 ${j.landing.textChars}자, 이미지 ${j.landing.images}장)`);else notes.push('랜딩 URL을 열지 못했습니다: '+j.landing.error+'. 전체 화면 캡처를 올려 주세요.')}}
       }catch(e){notes.push('서버에 연결하지 못했습니다. 잠시 뒤 다시 시도하세요.')}
     }
+    if((dB.length||lB.length||url)&&!ai){renderFail(notes);return}
     if(ai){dText=[ai.draft_text,dText].filter(Boolean).join('\n');lText=[ai.landing_text,lText].filter(Boolean).join('\n');if(Array.isArray(ai.visual))vis=[...new Set(vis.concat(ai.visual.filter(v=>VALID.has(v))))]}
     prog(steps,2);
     if(!dText&&!lText&&!vis.length&&!ai)notes.push('판독한 글자가 없습니다. 소재를 올리거나 문구를 직접 입력하세요.');
@@ -425,8 +428,14 @@ $('run').onclick=async()=>{
     render(r);
   }finally{$('run').disabled=false;$('prog').hidden=true}
 };
+function renderFail(notes){
+  last=null;$('empty').hidden=true;$('out').hidden=false;$('rbody').hidden=true;
+  $('notes').innerHTML=notes.map(n=>`<div class="notice">${esc(n)}</div>`).join('');
+  $('verdict').className='verdict v-hold';$('vv').textContent='판독하지 못했습니다';
+  $('vp').textContent='이 화면은 심의 예상 결과가 아닙니다. 위 안내를 해결한 뒤 다시 실행하세요. (접속 코드 오류면 상단 칸에 코드를 다시 입력)';
+}
 function render(r){
-  last=r;$('empty').hidden=true;$('out').hidden=false;
+  last=r;$('empty').hidden=true;$('out').hidden=false;$('rbody').hidden=false;
   $('notes').innerHTML=r.notes.map(n=>`<div class="notice">${esc(n)}</div>`).join('');
   const v=VT[r.verdict];$('verdict').className='verdict '+v[1];$('vv').textContent=v[0];$('vp').textContent=v[2];
   $('counts').innerHTML=[['rej','반려'],['fix','보완요청'],['hold','유보']].map(([k,n])=>`<div><b style="color:var(--${k})">${r.c[k]}</b><span>${n}</span></div>`).join('')+`<div><b>${r.flagged}/${r.lines}</b><span>고칠 줄</span></div>`;
