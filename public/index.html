@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>의료광고 소재 심의 필터</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="claude:search" content="의료광고 소재 사전 심의 필터 도구. 광고 DRAFT 소재와 랜딩 페이지 디자인을 올리면 대한의사협회 사전자율심의기준과 다빈도 수정요청 기준으로 반려, 보완요청, 유보, 통과를 예측하고 대체 문구를 제안한다. 아이니의원.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#F2ECE3,#17120E);--paper:light-dark(#FBF8F3,#211A15);--ink:light-dark(#221A15,#F1E9DE);--body:light-dark(#4F443B,#C9BBAA);
+--mute:light-dark(#8A7B6D,#9C8C7B);--rule:light-dark(#D9CEC0,#3A2F27);--wood:light-dark(#7A5A43,#C79D78);--sig:#D24A1E;--band:#2A201A;
+--rej:light-dark(#B3261E,#FF8A7A);--rejbg:light-dark(#F7DCD7,#4A1E19);
+--fix:light-dark(#B25E00,#F2B35C);--fixbg:light-dark(#F8E6C9,#45321A);
+--hold:light-dark(#3F5F7A,#9CC0DD);--holdbg:light-dark(#DCE6EE,#1E2F3D);
+--pass:light-dark(#3F7F5A,#8FD1A8);--passbg:light-dark(#DCEEE2,#1C3427)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Pretendard,'Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif;word-break:keep-all;-webkit-font-smoothing:antialiased}
+a{color:var(--sig)}
+.top{background:var(--band);color:#F2ECE3;padding:14px max(4vw,16px);display:flex;justify-content:space-between;gap:12px;font-size:13px}
+.top a{color:#F2ECE3;text-decoration:none;border-bottom:1px solid #8C6F57}
+.wrap{max-width:1240px;margin:0 auto;padding:28px max(4vw,16px) 64px}
+h1{font-size:clamp(26px,3.4vw,36px);line-height:1.2;margin:0 0 8px;font-weight:800;letter-spacing:-.02em}
+.lead{margin:0 0 22px;color:var(--body);max-width:880px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:13.5px;margin-bottom:22px}
+.legend span{display:flex;gap:6px;align-items:center}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:24px;align-items:start}
+@media(max-width:960px){.grid{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--paper);border:1px solid var(--rule);border-radius:8px;padding:20px}
+.panel h2{font-size:17px;margin:0 0 14px;font-weight:800;display:flex;gap:8px;align-items:baseline}
+.panel h2 .no{color:var(--sig)}
+label.f{display:block;font-size:13px;font-weight:700;color:var(--mute);margin:14px 0 6px}
+select,input[type=text],textarea{width:100%;font:inherit;font-size:15px;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:10px 12px}
+textarea{min-height:210px;resize:vertical;line-height:1.6}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chk{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;font-size:14px;color:var(--body)}
+.chk label{display:flex;gap:6px;align-items:flex-start;cursor:pointer}
+.drop{border:1.5px dashed var(--rule);border-radius:8px;padding:16px;text-align:center;color:var(--mute);font-size:14px;cursor:pointer}
+.drop.on{border-color:var(--sig);color:var(--ink)}
+.thumbs{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.thumbs div{position:relative}
+.thumbs img{width:76px;height:76px;object-fit:cover;border-radius:6px;border:1px solid var(--rule)}
+.thumbs button{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;border:none;background:var(--band);color:#fff;cursor:pointer;font-size:13px;line-height:22px;padding:0}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+button.b{font:inherit;font-weight:700;font-size:15px;border:none;border-radius:4px;padding:12px 18px;cursor:pointer;background:var(--ink);color:var(--bg)}
+button.b.sig{background:var(--sig);color:#fff}
+button.b.ghost{background:transparent;color:var(--ink);border:1px solid var(--rule)}
+button.b:disabled{opacity:.45;cursor:default}
+.hint{font-size:13px;color:var(--mute);margin-top:8px}
+.verdict{border-radius:8px;padding:18px 20px;margin-bottom:16px;border:1px solid var(--rule)}
+.verdict .k{font-size:13px;font-weight:700;opacity:.85}
+.verdict .v{font-size:26px;font-weight:800;letter-spacing:-.02em;margin:2px 0 6px}
+.verdict p{margin:0;font-size:14.5px}
+.v-rej{background:var(--rejbg);color:var(--rej)} .v-fix{background:var(--fixbg);color:var(--fix)} .v-hold{background:var(--holdbg);color:var(--hold)} .v-pass{background:var(--passbg);color:var(--pass)}
+.counts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px}
+.counts div{background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:10px;text-align:center}
+.counts b{display:block;font-size:24px;line-height:1.1}
+.counts span{font-size:12.5px;color:var(--mute)}
+.tag{display:inline-block;font-size:12px;font-weight:800;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.t-rej{background:var(--rejbg);color:var(--rej)} .t-fix{background:var(--fixbg);color:var(--fix)} .t-hold{background:var(--holdbg);color:var(--hold)} .t-pass{background:var(--passbg);color:var(--pass)}
+.marked{white-space:pre-wrap;background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:12px 14px;font-size:15px;line-height:1.8}
+mark{color:inherit;border-radius:3px;padding:0 2px}
+mark.rej{background:var(--rejbg);box-shadow:inset 0 -2px var(--rej)} mark.fix{background:var(--fixbg);box-shadow:inset 0 -2px var(--fix)} mark.hold{background:var(--holdbg);box-shadow:inset 0 -2px var(--hold)}
+h3{font-size:15px;margin:20px 0 8px;font-weight:800}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:center;font-size:12.5px;color:var(--mute);font-weight:700;padding:8px 8px;border-bottom:1px solid var(--ink);white-space:nowrap}
+td{padding:9px 8px;border-bottom:1px solid var(--rule);vertical-align:top;color:var(--body)}
+td.w{font-weight:700;color:var(--ink)}
+td.c{text-align:center}
+td small{display:block;color:var(--mute);font-size:12px;margin-top:2px}
+.empty{color:var(--mute);font-size:14px;padding:30px 0;text-align:center}
+.ai{margin-top:18px;border-top:2px solid var(--ink);padding-top:14px}
+.ai .st{font-size:14px;color:var(--mute)}
+.ai .sum{background:var(--bg);border-left:3px solid var(--sig);padding:10px 14px;margin:10px 0;font-size:14.5px}
+.out{width:100%;min-height:140px;font-size:13px;margin-top:6px}
+.disc{margin-top:28px;font-size:13px;color:var(--mute);border-top:1px solid var(--rule);padding-top:14px}
+.ref{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:28px}
+.ref div{background:var(--paper);border:1px solid var(--rule);border-radius:8px;padding:14px;font-size:13.5px;color:var(--body)}
+.ref b{display:block;margin-bottom:4px;color:var(--ink)}
+@media(max-width:760px){.ref,.counts{grid-template-columns:1fr 1fr}.chk,.row2{grid-template-columns:1fr}}
+.tabs{display:flex;gap:0;margin-bottom:10px;border:1px solid var(--rule);border-radius:6px;overflow:hidden;width:max-content}
+.tabs button{font:inherit;font-size:14px;font-weight:700;padding:8px 14px;border:none;background:transparent;color:var(--mute);cursor:pointer;min-height:40px}
+.tabs button.on{background:var(--ink);color:var(--bg)}
+.step{display:flex;gap:10px;align-items:baseline;margin:22px 0 8px}
+.step b{color:var(--sig);font-size:15px}
+.step span{font-weight:800;font-size:15.5px}
+.step small{color:var(--mute);font-size:13px;margin-left:auto}
+.thumbs .cap{position:absolute;left:3px;bottom:3px;background:rgba(0,0,0,.6);color:#fff;font-size:10.5px;padding:0 4px;border-radius:3px}
+details.more{margin-top:22px;border-top:1px solid var(--rule);padding-top:12px}
+details.more summary{cursor:pointer;font-size:14px;font-weight:700;color:var(--mute)}
+.prog{list-style:none;padding:0;margin:14px 0 0;font-size:14px;color:var(--mute)}
+.prog li{padding:3px 0}
+.prog li.on{color:var(--ink);font-weight:700}
+.prog li.done{color:var(--pass)}
+.notice{background:var(--holdbg);color:var(--hold);border-radius:6px;padding:10px 12px;font-size:14px;margin-bottom:12px}
+button.big{width:100%;padding:15px;font-size:16px}
+</style>
+</head>
+<body>
+<div class="top"><span>INEE CLINIC · 운영 도구</span><span style="display:flex;gap:14px;align-items:center"><label for="code" style="font-size:12.5px">접속 코드</label><input id="code" type="password" autocomplete="current-password" style="width:150px;padding:5px 8px;font-size:14px;border-radius:4px;border:1px solid #8C6F57;background:#1c1510;color:#F2ECE3"><a href="https://claude.ai/artifact/DqX1drTnpvoSszGg6Fi3kZ">자료실</a></span></div>
+<div id="setup" class="notice" hidden style="border-radius:0;margin:0"></div>
+<div class="wrap">
+<h1>의료광고 소재 심의 필터</h1>
+<p class="lead">DRAFT 소재와 랜딩 페이지를 올리면, 이미지 속 글자와 사진을 읽어 대한의사협회 의료광고심의위원회 기준으로 <b>반려 · 보완요청 · 유보</b>될 부분을 예측합니다.</p>
+<div class="legend">
+<span><i class="tag t-rej">반려</i> 불승인·접수 불가 사유. 빼거나 기획을 바꿔야 함</span>
+<span><i class="tag t-fix">보완요청</i> 조건부 승인. 문구를 고치면 됨</span>
+<span><i class="tag t-hold">유보</i> 근거자료·병원 확인 전에는 판단 보류</span>
+<span><i class="tag t-pass">통과</i> 걸리는 항목 없음</span>
+</div>
+
+<div class="grid">
+<section class="panel">
+<div class="step" style="margin-top:0"><b>1</b><span>매체</span></div>
+<select id="media">
+<option value="sns">인스타그램·페이스북 광고</option>
+<option value="yt">유튜브·숏폼 영상</option>
+<option value="search">네이버·구글 검색광고</option>
+<option value="blog">블로그·파워컨텐츠</option>
+<option value="kakao">카카오 채널·비즈보드</option>
+<option value="out">옥외·전단·현수막</option>
+<option value="web">병원 홈페이지</option>
+</select>
+<div class="step"><b>2</b><span>노출 지역</span></div>
+<select id="region"><option value="kr">국내</option><option value="global">해외(외국어)</option></select>
+<div class="step"><b>3</b><span>DRAFT 소재 업로드</span><small>이미지·영상, 최대 8컷</small></div>
+<div class="drop" id="dDrop" tabindex="0" role="button">캐러셀 장별 이미지나 영상을 끌어 놓거나 눌러서 고르세요<br><small>영상은 6컷을 자동으로 뽑아 봅니다</small><input type="file" id="dFile" accept="image/*,video/*" multiple hidden></div>
+<div class="thumbs" id="dThumbs"></div>
+<div class="step"><b>4</b><span>랜딩 페이지</span><small>배너와 함께 하나의 광고로 심의</small></div>
+<div class="tabs" role="tablist"><button class="on" data-t="img" role="tab">디자인 이미지</button><button data-t="url" role="tab">URL</button></div>
+<div id="tImg">
+<div class="drop" id="lDrop" tabindex="0" role="button">랜딩 디자인 시안이나 전체 화면 캡처를 올리세요<br><small>긴 캡처는 자동으로 나눠 읽습니다</small><input type="file" id="lFile" accept="image/*" multiple hidden></div>
+<div class="thumbs" id="lThumbs"></div>
+</div>
+<div id="tUrl" hidden>
+<input type="text" id="url" placeholder="https://www.ineeclinic.kr/..." inputmode="url">
+<p class="hint">서버가 페이지를 직접 열어 본문 글자와 주요 이미지(최대 6장)를 함께 읽습니다. 로그인이 필요하거나 화면을 스크립트로 그리는 페이지는 일부만 읽힐 수 있으니, 그때는 전체 화면 캡처를 올려 주세요.</p>
+</div>
+<button class="b sig big" id="run" style="margin-top:24px">예상 심의 결과 보기</button>
+<ul class="prog" id="prog" hidden></ul>
+<p class="hint" id="aihint">검토 1건에 30초~2분 걸립니다. 환자 얼굴이나 개인정보가 담긴 이미지는 올리지 마세요.</p>
+<details class="more">
+<summary>문구 직접 입력 (선택 · 이미지 없이 문구만 볼 때)</summary>
+<label class="f" for="copy">소재 문구</label>
+<textarea id="copy" style="min-height:120px" placeholder="헤드·본문·자막·CTA·해시태그"></textarea>
+<label class="f" for="landing">랜딩 문구</label>
+<textarea id="landing" style="min-height:80px"></textarea>
+<label class="f">이미지에 들어 있는 것</label>
+<div class="chk" id="vis">
+<label><input type="checkbox" value="ba">시술 전후 비교 사진</label>
+<label><input type="checkbox" value="op">시술·주사 장면</label>
+<label><input type="checkbox" value="review">후기·별점·DM 캡처</label>
+<label><input type="checkbox" value="price">가격표·할인 배지</label>
+<label><input type="checkbox" value="award">수상·인증 로고</label>
+<label><input type="checkbox" value="model">모델·연예인 얼굴</label>
+<label><input type="checkbox" value="qr">QR코드</label>
+<label><input type="checkbox" value="device">장비·제품 사진</label>
+</div>
+<button class="b ghost" id="ex" style="margin-top:12px">예시 문구 넣기</button>
+</details>
+</section>
+
+<section class="panel" id="res">
+<h2><span class="no">5</span>예상 심의 결과</h2>
+<div class="empty" id="empty">왼쪽에 소재와 랜딩을 올리고 “예상 심의 결과 보기”를 누르세요.</div>
+<div id="out" hidden>
+<div id="notes"></div>
+<div class="verdict" id="verdict"><div class="k">예상 결과</div><div class="v" id="vv"></div><p id="vp"></p></div>
+<div class="counts" id="counts"></div>
+<div class="sum" id="aisum" hidden style="background:var(--bg);border-left:3px solid var(--sig);padding:10px 14px;margin:0 0 6px;font-size:14.5px"></div>
+<h3>걸린 항목과 대체 문구</h3>
+<table><thead><tr><th>표현·요소</th><th>예상</th><th>이유 (근거)</th><th>바꿀 말</th></tr></thead><tbody id="tb"></tbody></table>
+<h3 id="mh">읽어 낸 문구</h3>
+<div class="marked" id="marked"></div>
+<h3>소재 자동 수정안 (보완요청 항목만 바꾼 초안)</h3>
+<div class="marked" id="fixed"></div>
+<h3>보고용 텍스트</h3>
+<textarea class="out" id="report" readonly></textarea>
+<div class="btns" style="margin-top:8px"><button class="b ghost" id="copyr">복사</button></div>
+</div>
+</section>
+</div>
+
+<div class="ref">
+<div><b>판정 기준</b>대한의사협회 「사전자율심의기준」(2019.12.26 개정), 공지 「다빈도 수정요청 사항」(2025.09.18), 의료법 제56·57·27조.</div>
+<div><b>반려가 되는 경우</b>전후 사진·후기, 가격·할인·이벤트, 비교·비방, 공인되지 않은 시술명, 국내 광고의 외국인 유치, 수정량 50% 이상.</div>
+<div><b>유보가 되는 경우</b>수치·경력·장비 명칭·인증처럼 근거자료가 있어야 판단되는 표현, 랜딩을 확인하지 못한 경우.</div>
+<div><b>다음 단계</b>통과 예상이 나오면 admedical.org에 신청. 신규·재심의 각 약 15일, 게재 4주 전 신청.</div>
+</div>
+<p class="disc">이 도구는 내부 사전 필터입니다. 예측이며 공식 심의 결과가 아닙니다. 최종 표현과 게재 여부는 대한의사협회 의료광고심의위원회 심의와 병원의 의학적 검수를 따릅니다.</p>
+</div>
+
+<script>
+/*RULES-START*/
+const L={rej:'반려',fix:'보완요청',hold:'유보'};
+// [level, regex source, 이유, 바꿀 말, 자동치환 문자열(null이면 치환 안 함)]
+const RULES=[
+// 반려: 구조 자체가 불승인·접수 불가
+['rej','(시술|수술|치료)\\s?(전\\s?후|전과\\s?후)|전후\\s?(사진|비교|변화)|비포\\s?애프터|before\\s?&?\\s?after','전후 비교는 의협 기준상 불허 (2호 치료경험담)','삭제',null],
+['rej','후기|리뷰|경험담|체험담|별점|만족도\\s?\\d|실제\\s?(사례|환자)|치료\\s?사례|케이스','치료경험담·후기 광고 불허 (제56조②2호)','삭제',null],
+['rej','할인|이벤트|특가|특별가|최저가|쿠폰|프로모션|오픈\\s?기념|선착순|1\\+1|\\d+\\s?%\\s?(할인|off|OFF)|\\d[\\d,]*\\s?만?\\s?원|무료|공짜|혜택','가격·할인·이벤트·무료는 의협 기준상 불승인 (13호, 제27조③)','삭제',null],
+['rej','비용\\s?문의|가격\\s?문의|합리적인?\\s?(비용|가격)|진료비|시술비|가격','비급여 비용 표기·"비용 문의"도 불허 (의협기준)','삭제 또는 "문의하기"',null],
+['rej','수험생|신입생|연예인|셀럽|스타가\\s?(받|선택)|군인|학생\\s?할인','특정 대상 유인 광고 불허 (다빈도)','삭제',null],
+['rej','줄기세포|성장인자|PRP|prp|킬레이션|메가\\s?비타민|기능의학|마늘\\s?주사|감초\\s?주사|신데렐라\\s?주사|백옥\\s?주사|발모\\s?주사|피부\\s?나이\\s?검사','공인되지 않은 시술명·치료법 불허 (1호, 접수 불가 사유)','삭제 또는 식약처 허가 명칭',null],
+['rej','다른\\s?병원|타\\s?병원|아무\\s?데서나|비전문의|일반\\s?병원과\\s?(달리|다른)|싼\\s?곳','다른 의료기관과 비교·비방 불허 (4·5호)','삭제',null],
+['rej','피부과\\s?전문의|피부과\\s?원장|피부과\\s?의원|성형외과\\s?전문의','전문의 자격 거짓 표기 소지. 아이니는 가정의학과 전문의 (9호)','가정의학과 전문의',null],
+['rej','통역|외국인\\s?환영|외국인\\s?전용|Medical\\s?Tourism|tax\\s?refund|VAT|부가세\\s?환급','국내 광고의 외국인 유치·통역 강조 불허, VAT 환급은 2025년 말 종료 (12호)','삭제 ("국제진료협력센터" 표기는 가능)',null],
+['rej','체험단|모델\\s?모집|무료\\s?체험','체험단·무료 모집은 환자 유인 (제27조③)','삭제',null],
+// 보완요청: 문구 교체로 해결
+['fix','완치|해결|솔루션|정답|비결|근본','0%·100% 의미어 불승인 (다빈도)','개선 / 지향','개선'],
+['fix','부작용\\s?(걱정\\s?)?(없[는이음고]?|zero|ZERO|0)|통증\\s?(걱정\\s?)?없[는이음고]?|무통|안전한|안전하게|안심','부작용·통증 없음, 안전 표현은 거짓 소지 (3호)','삭제 후 주요 부작용을 본문 크기로',''],
+['fix','정직한|정직하게|책임집니다|책임진료|책임\\s?진료','다빈도 불승인어','책임관리','책임관리'],
+['fix','특화|노하우|차별화|특성화|명품|전문(?!의)','특화·전문·노하우 불승인 (다빈도)','중점진료','중점진료'],
+['fix','최고|최초|유일|최첨단|첨단|1위|No\\.?\\s?1|넘버원|독보적|압도적|최상|특별한|독자적','최상급·배타 표현 불허 (8호)','삭제 또는 객관 사실',''],
+['fix','한\\s?번에','"한번에" 불승인 (다빈도)','동시에','동시에'],
+['fix','1\\s?:\\s?1|일대일|1대1','"1:1" 불승인 (다빈도)','맞춤','맞춤'],
+['fix','더\\s?알아보기|알아보기|더\\s?보기|바로\\s?가기|QR\\s?코드|QR','"더보기·알아보기·QR" 불승인 (다빈도)','문의하기','문의하기'],
+['fix','당일|빠른\\s?(회복|치료|효과)|바로\\s?일상|다운타임\\s?(없|zero|ZERO|0)|즉시\\s?효과','회복·효과 시점 단정 불허 (다빈도)','~를 지향합니다',null],
+['fix','(수술|약물|칼|절개|주사)\\s?없이','방법 비교 표현 불허','비수술적','비수술적'],
+['fix','대학병원급|최신\\s?시설|첨단\\s?시설|최신\\s?장비','시설·장비 과장 불허 (다빈도)','다양한 의료기기 보유','다양한 의료기기 보유'],
+['fix','프리미엄|VIP|vip','불승인어 (의협기준)','삭제',''],
+['fix','자신감|콤플렉스|당당한|인생이\\s?바뀌|새로운\\s?나','감정 유발 표현 불허 (의협기준)','삭제',''],
+['fix','보장|확실한|확실히|반드시|100\\s?%|영구|평생','효과 보장 표현 불허 (3·8호)','개인차 안내로 대체',''],
+['fix','\\d+\\s?(년|살)\\s?(더\\s?)?(젊어[지진]?[는다]?|젊게|어려[지진]?[는다]?)|어려\\s?보이[는다]?|동안\\s?(피부|얼굴)','효과 과장 (8호)','삭제',''],
+['fix','레이저\\s?리프팅','레이저 "리프팅" 불허','레이저를 이용한 주름개선','레이저를 이용한 주름개선'],
+['fix','리프팅','초음파·고주파 장비는 "리프팅" 허가 없음 (의협기준)','주름개선','주름개선'],
+['fix','항노화','"항노화" 수정 대상','안티에이징','안티에이징'],
+['fix','보톡스(?!\\s?시술)','제품명 단독 불가','보톡스 시술','보톡스 시술'],
+['fix','(?<!보툴리눔\\s?)톡신','성분명 정확히','보툴리눔 톡신','보툴리눔 톡신'],
+['fix','필러(?!\\s?시술)','"필러시술" + 지정 부작용 문구 필수 (7호)','필러시술 + 부작용 문구','필러시술'],
+['fix','쁘띠(?!\\s?(시술|성형))','"쁘띠" 단독 불가','쁘띠시술','쁘띠시술'],
+['fix','(?<!메디컬\\s?)스킨\\s?케어|(?<!의학적\\s?)피부\\s?관리|에스테틱','비의료 표현 수정','메디컬 스킨케어','메디컬 스킨케어'],
+['fix','화이트닝|미백','수정 대상','피부톤개선','피부톤개선'],
+['fix','보습','수정 대상','건성피부 개선','건성피부 개선'],
+['fix','디톡스|해독|노폐물','불허 표현','삭제',''],
+['fix','콜라겐으로\\s?채','효과 단정','콜라겐 생성 자극','콜라겐 생성 자극'],
+['fix','비절개|무삭발','모발이식 수정 대상','모낭단위채취술','모낭단위채취술'],
+['fix','(?<!탈모\\s?)발모','"발모" 불허','탈모치료','탈모치료'],
+['fix','M\\s?자\\s?탈모','명칭 수정','M자형 탈모','M자형 탈모'],
+['fix','대머리','명칭 수정','남성형 탈모','남성형 탈모'],
+['fix','(주름|다크\\s?써클|흉터|기미|잡티)\\s?제거','"제거" 단정 불허','개선 / 완화',null],
+['fix','(?<!국제진료협력)센터','의원급은 "센터" 명칭 불가 (의협기준)','삭제 ("국제진료협력센터"만 가능)',''],
+['fix','(피부|탈모|리프팅|안티에이징)\\s?클리닉','진료과목 뒤 "클리닉" 불가 (의협기준)','~ 진료','진료'],
+['fix','주치의','"주치의" 불가','건강지킴이','건강지킴이'],
+['fix','출신','출신 학교·기관 표기 불가 (다빈도)','삭제',''],
+['fix','도움말|닥터\\s?칼럼|제공\\s?:','기사형 광고 불허 (10호)','삭제',''],
+['fix','친구\\s?추가|플친|채널\\s?추가','앱·채널 가입 유도 불허','카카오톡 상담 가능',null],
+['fix','셔틀|픽업|실손|보험\\s?(적용|청구)','교통편의·보험 유인 불허','삭제',null],
+['fix','과잉\\s?(시술|진료)','타 기관 대비 암시 소지 (4호)','"필요한 시술만 제안" 등으로 순화',null],
+['fix','\\d+\\s?평','면적 단위','㎡로 표기',null],
+['fix','특허','특허 광고 불가 (의협기준)','삭제',''],
+['fix','(?<!가정의학과\\s?)전문의','전문의는 전문과목과 함께 표기 (9호)','가정의학과 전문의','가정의학과 전문의'],
+// 유보: 근거자료·확인 필요
+['hold','\\d[\\d,]*\\s?(건|명|회|례|케이스)','시술 건수·환자 수는 공공기관 자료+기간 명시 시만 (8호)','근거자료 준비 또는 삭제',null],
+['hold','\\d+\\s?%','수치는 객관 근거 필요 (8호)','근거자료 준비 또는 삭제',null],
+['hold','\\d+\\s?년\\s?(경력|경험|이상|간)|경력|풍부한\\s?경험','경력은 증빙·성명 병기, "풍부한 경험"은 면허 10년 이상만 (다빈도)','경력증명서 준비',null],
+['hold','울쎄라|울쎄라피|써마지|세르프|인모드|슈링크|올리지오|텐쎄라|포텐자|덴서티|온다|리쥬란|리넥스|쥬베룩|스컬트라|엘란쎄|레디어스|엑소좀','장비·제품명은 식약처 허가 명칭 그대로, 단독 헤드카피 불가, 허가서 제출','"OO, OO를 이용한 주름개선" 형식 + 허가서',null],
+['hold','수상|어워드|대상\\s?수상|선정|인증|ISO|감사장|공식\\s?(병원|파트너)|베스트\\s?닥터','민간 인증·수상 불허, 정부·공공기관 인증만 기간 명시 (14호)','공공기관 인증만 남기고 삭제',null],
+['hold','신의료기술|신기술|국내\\s?도입|첫\\s?도입|최신\\s?시술','신의료기술 평가 여부 확인 필요 (1호)','nhta.neca.re.kr 확인',null],
+['hold','NAD|고압산소|수액|면역|백신|비타민\\s?주사','효과 표현은 공인 근거(학회·정부·SCI·교과서)만 인정','근거자료 확인',null],
+['hold','김민승|조병옥','의료인 성명 표기 시 면허·경력 증빙 필요','증빙 준비',null],
+['hold','[A-Za-z]{3,}(\\s+[A-Za-z,.!]{2,}){2,}','국내 광고의 영문 문장은 외국어 표현 제한에 걸릴 수 있음 (의협기준)','국문 병기 또는 로고 영역만, 심의위원회 확인',null]
+];
+const PROC=/리프팅|주름개선|보톡스|보툴리눔|필러|스킨\s?부스터|리쥬란|쥬베룩|레이저|울쎄라|써마지|인모드|슈링크|모발\s?이식|모낭|탈모\s?치료|시술|주사|수액/;
+function scan(text,opt){
+  const hits=[];
+  for(const [lv,src,why,fix,rep] of RULES){
+    if(opt.region==='global'&&/외국어 표현 제한/.test(why))continue;
+    if(opt.region==='global'&&/외국인 유치/.test(why)&&!/VAT|환급/.test(why))continue;
+    const re=new RegExp(src,'g');let m;
+    while((m=re.exec(text))!==null){
+      if(!m[0]){re.lastIndex++;continue}
+      const s0=m.index,e0=s0+m[0].length;
+      if(hits.some(h=>s0<h.idx+h.word.length&&e0>h.idx))continue;
+      hits.push({lv,word:m[0],idx:s0,why,fix,rep,src});
+    }
+  }
+  return hits.sort((a,b)=>a.idx-b.idx);
+}
+function makeFixed(copy,opt){
+  const hs=scan(copy||'',opt);let out='',p=0;
+  for(const h of hs){
+    out+=copy.slice(p,h.idx);
+    if(h.lv==='rej')out+='〔삭제: '+h.word+'〕';
+    else if(h.lv==='fix'&&h.rep==='')out+='〔삭제: '+h.word+'〕';
+    else if(h.lv==='fix'&&h.rep)out+=h.rep;
+    else if(h.lv==='fix')out+='〔수정: '+h.word+'〕';
+    else out+=h.word;
+    p=h.idx+h.word.length;
+  }
+  out+=(copy||'').slice(p);
+  return out.replace(/맞춤로/g,'맞춤으로').replace(/주름개선로/g,'주름개선으로').replace(/[ \t]{2,}/g,' ');
+}
+function analyze(copy,landing,opt){
+  const text=(copy||'')+(landing?'\n'+landing:'');
+  const hits=scan(text,opt);
+  const extra=[];
+  if(opt.media!=='web'&&!/광고/.test(text))extra.push({lv:'fix',word:'("광고" 표기 없음)',why:'"광고" 문구는 필수, 본문 글자 3배 이상 또는 가장 큰 글자의 1/2 이상 (의협기준)',fix:'상단 또는 하단에 "광고" 추가'});
+  if(PROC.test(text)&&!/부작용/.test(text))extra.push({lv:'fix',word:'(부작용 문구 없음)',why:'시술 소개에는 주요 부작용을 본문과 같은 크기로 (7호)',fix:'병원 확인 후 부작용 문구 추가'});
+  if(/필러/.test(text)&&!/일시적/.test(text))extra.push({lv:'fix',word:'(필러 지정 문구 없음)',why:'필러는 단순 소개에도 지정 문구 필수 (의협기준)',fix:'"필러를 이용한 안면부 주름의 일시적 개선" + 부작용'});
+  if(/아이니/.test(text)&&!/아이니의원/.test(text))extra.push({lv:'fix',word:'(기관명 축약)',why:'개설신고 명칭 그대로, 종별 "의원" 포함 (의협기준)',fix:'아이니의원'});
+  const vis={ba:['rej','전후 비교 사진','전후 사진 불허 (의협기준)','삭제'],op:['rej','시술 장면','실제 시술 장면 불허 (6호)','삭제'],review:['rej','후기 캡처','치료경험담 불허 (2호)','삭제'],price:['rej','가격·할인 표기','가격·할인 불허 (13호)','삭제'],award:['hold','수상·인증 로고','민간 인증 불허, 공공기관만 (14호)','공공기관 인증만'],model:['hold','모델·연예인','모델 계약서 또는 이미지 구매 내역 제출, 연예인 추천 불허','증빙 준비'],qr:['fix','QR코드','QR 불승인 (다빈도)','삭제, "문의하기"'],device:['hold','장비·제품 사진','허가 명칭·허가서 필요, 제품 단독 광고 불허','허가서 준비']};
+  for(const v of opt.vis||[]){const x=vis[v];if(x)extra.push({lv:x[0],word:'[이미지] '+x[1],why:x[2],fix:x[3]})}
+  const all=hits.concat(extra);
+  const c={rej:0,fix:0,hold:0};all.forEach(h=>c[h.lv]++);
+  const lines=text.split('\n').filter(s=>s.trim());
+  const flagged=lines.filter(ln=>RULES.some(([lv,src])=>lv!=='hold'&&new RegExp(src).test(ln))).length;
+  const ratio=lines.length?flagged/lines.length:0;
+  let verdict;
+  if(c.rej>0)verdict='rej';
+  else if(c.fix>0&&ratio>=0.5&&lines.length>=2)verdict='rej50';
+  else if(c.fix>0)verdict='fix';
+  else if(c.hold>0)verdict='hold';
+  else verdict='pass';
+  const fixed=makeFixed(copy||'',opt);
+  return {hits,extra,all,c,verdict,ratio,lines:lines.length,flagged,fixed,text};
+}
+/*RULES-END*/
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const VT={rej:['반려(불승인) 예상','v-rej','구조적으로 불승인 사유가 있습니다. 해당 요소를 빼거나 기획을 바꾼 뒤 다시 검사하세요. 블로그·SNS는 접수 자체가 안 될 수 있습니다.'],
+rej50:['반려(불승인) 예상 · 수정량 과다','v-rej','고칠 줄이 절반 이상입니다. 의협은 수정량 50% 이상이면 불승인합니다. 문안을 새로 쓰는 편이 빠릅니다.'],
+fix:['보완요청(조건부 승인) 예상','v-fix','문구를 고치면 승인될 수 있습니다. 대체 문구를 반영한 뒤 다시 검사하세요.'],
+hold:['유보 · 자료 확인 후 판단','v-hold','표현은 가능하지만 근거자료(허가서·경력·공공기관 자료)나 랜딩 확인이 있어야 판단됩니다.'],
+pass:['통과 예상','v-pass','걸리는 항목이 없습니다. admedical.org에 심의 신청하세요.']};
+const RANK={pass:0,hold:1,fix:2,rej:3,rej50:3};
+const lvOf=o=>/반려|불승인/.test(o||'')?'rej':/보완/.test(o||'')?'fix':/유보|보류/.test(o||'')?'hold':'pass';
+const VISN={ba:'전후 비교 사진',op:'시술 장면',review:'후기 캡처',price:'가격·할인 표기',award:'수상·인증 로고',model:'모델·연예인',qr:'QR코드',device:'장비·제품 사진'};
+let draft=[],land=[],last=null;
+
+// 이미지 준비: 폭 1100 이하 JPEG, 긴 캡처는 나눔. 서버로는 data URL을 보냄
+function loadImg(url){return new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=url})}
+let Q=0.8;
+function enc(c){return c.toDataURL('image/jpeg',Q)}
+async function prepImage(file,maxSlices){
+  const url=URL.createObjectURL(file);const im=await loadImg(url);
+  const sc=Math.min(1,1100/im.naturalWidth);const w=Math.round(im.naturalWidth*sc),h=Math.round(im.naturalHeight*sc);
+  const sliceH=h>w*2.2?Math.round(w*1.6):h;const n=Math.min(maxSlices,Math.ceil(h/sliceH));const out=[];
+  for(let k=0;k<n;k++){const c=document.createElement('canvas');const hh=Math.min(sliceH,h-k*sliceH);c.width=w;c.height=hh;
+    c.getContext('2d').drawImage(im,0,k*sliceH/sc,im.naturalWidth,hh/sc,0,0,w,hh);out.push(enc(c))}
+  return {name:file.name,blobs:out,thumb:url,note:n>1?n+'조각':''};
+}
+async function prepVideo(file,n){
+  const url=URL.createObjectURL(file);const v=document.createElement('video');v.muted=true;v.preload='auto';v.playsInline=true;v.src=url;
+  await new Promise((ok,no)=>{v.onloadeddata=ok;v.onerror=no});
+  const d=v.duration||1;const out=[];
+  for(let k=0;k<n;k++){
+    v.currentTime=Math.min(d-0.05,d*(k+0.5)/n);await new Promise(ok=>{v.onseeked=ok});
+    const sc=Math.min(1,900/v.videoWidth);const c=document.createElement('canvas');c.width=Math.round(v.videoWidth*sc);c.height=Math.round(v.videoHeight*sc);
+    c.getContext('2d').drawImage(v,0,0,c.width,c.height);out.push(enc(c));
+  }
+  return {name:file.name,blobs:out,thumb:out[0],note:'영상 '+n+'컷'};
+}
+const count=a=>a.reduce((s,x)=>s+x.blobs.length,0);
+async function addFiles(fs,arr,cap,box,allowVideo){
+  for(const f of fs){
+    if(count(arr)>=cap)break;
+    try{
+      if(allowVideo&&f.type.startsWith('video/'))arr.push(await prepVideo(f,Math.min(6,cap-count(arr))));
+      else if(f.type.startsWith('image/'))arr.push(await prepImage(f,Math.max(1,Math.min(6,cap-count(arr)))));
+    }catch(e){}
+  }
+  drawThumbs(arr,box);
+}
+function drawThumbs(arr,box){box.innerHTML='';arr.forEach((x,i)=>{const d=document.createElement('div');const im=document.createElement('img');im.src=x.thumb;im.alt=x.name;
+  const b=document.createElement('button');b.textContent='×';b.setAttribute('aria-label','삭제');b.onclick=()=>{arr.splice(i,1);drawThumbs(arr,box)};
+  d.append(im,b);if(x.note){const s=document.createElement('span');s.className='cap';s.textContent=x.note;d.append(s)}box.append(d)})}
+function wire(dropId,fileId,arr,cap,boxId,video){const drop=$(dropId),file=$(fileId),box=$(boxId);
+  drop.onclick=()=>file.click();drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();file.click()}};
+  drop.ondragover=e=>{e.preventDefault();drop.classList.add('on')};drop.ondragleave=()=>drop.classList.remove('on');
+  drop.ondrop=e=>{e.preventDefault();drop.classList.remove('on');addFiles(e.dataTransfer.files,arr,cap,box,video)};
+  file.onchange=()=>{addFiles([...file.files],arr,cap,box,video);file.value=''}}
+wire('dDrop','dFile',draft,8,'dThumbs',true);
+wire('lDrop','lFile',land,6,'lThumbs',false);
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));$('tImg').hidden=b.dataset.t!=='img';$('tUrl').hidden=b.dataset.t!=='url'});
+
+const codeEl=$('code');try{codeEl.value=localStorage.getItem('inee-filter-code')||''}catch(e){}
+codeEl.onchange=()=>{try{localStorage.setItem('inee-filter-code',codeEl.value)}catch(e){}};
+fetch('/api/health').then(r=>r.json()).then(h=>{const miss=[];if(!h.apiKey)miss.push('ANTHROPIC_API_KEY');if(!h.accessCode)miss.push('ACCESS_CODE');
+  if(miss.length){const n=$('setup');n.hidden=false;n.textContent='설정이 끝나지 않았습니다: Vercel 프로젝트 Settings → Environment Variables에 '+miss.join(', ')+' 를 넣고 다시 배포하세요.'}}).catch(()=>{});
+
+function prog(steps,i){const p=$('prog');p.hidden=false;p.innerHTML=steps.map((s,k)=>`<li class="${k<i?'done':k===i?'on':''}">${k<i?'✓':k===i?'…':'○'} ${esc(s)}</li>`).join('')}
+const VALID=new Set(Object.keys(VISN));
+
+$('run').onclick=async()=>{
+  const steps=['이미지 준비','서버에서 판독 (랜딩 URL 열기 포함)','규칙 검사·판정'];
+  $('run').disabled=true;const notes=[];let ai=null;
+  try{
+    prog(steps,0);
+    const url=$('url').value.trim();
+    let dText=$('copy').value.trim(),lText=$('landing').value.trim();
+    let vis=[...document.querySelectorAll('#vis input:checked')].map(i=>i.value);
+    let dB=draft.flatMap(x=>x.blobs).slice(0,8),lB=land.flatMap(x=>x.blobs).slice(0,6);
+    const size=()=>[...dB,...lB].reduce((s,x)=>s+x.length,0);
+    if(size()>3800000)notes.push('이미지 용량이 커서 일부 컷을 빼고 보냈습니다.');
+    while(size()>3800000&&(dB.length>1||lB.length>1)){if(lB.length>=dB.length)lB.pop();else dB.pop()}
+    if(dB.length||lB.length||url){
+      prog(steps,1);
+      try{
+        const r=await fetch('/api/review',{method:'POST',headers:{'content-type':'application/json','x-access-code':codeEl.value},
+          body:JSON.stringify({media:$('media').selectedOptions[0].text,region:$('region').selectedOptions[0].text,draftImages:dB,landingImages:lB,landingUrl:url,draftText:dText,landingText:lText})});
+        const j=await r.json().catch(()=>({error:'서버 응답을 읽지 못했습니다 ('+r.status+')'}));
+        if(!r.ok){notes.push(j.error||('서버 오류 '+r.status));if(j.landing&&j.landing.error)notes.push('랜딩 URL: '+j.landing.error)}
+        else{ai=j;
+          if(j.landing){if(j.landing.ok)notes.push(`랜딩 URL을 읽었습니다: ${j.landing.title||j.landing.url} (본문 ${j.landing.textChars}자, 이미지 ${j.landing.images}장)`);else notes.push('랜딩 URL을 열지 못했습니다: '+j.landing.error+'. 전체 화면 캡처를 올려 주세요.')}}
+      }catch(e){notes.push('서버에 연결하지 못했습니다. 잠시 뒤 다시 시도하세요.')}
+    }
+    if(ai){dText=[ai.draft_text,dText].filter(Boolean).join('\n');lText=[ai.landing_text,lText].filter(Boolean).join('\n');if(Array.isArray(ai.visual))vis=[...new Set(vis.concat(ai.visual.filter(v=>VALID.has(v))))]}
+    prog(steps,2);
+    if(!dText&&!lText&&!vis.length&&!ai)notes.push('판독한 글자가 없습니다. 소재를 올리거나 문구를 직접 입력하세요.');
+    const r=analyze(dText,lText,{media:$('media').value,region:$('region').value,vis});
+    const landingSeen=land.length||$('landing').value.trim()||(ai&&ai.landing_text)||(ai&&ai.landing&&ai.landing.ok);
+    if(!landingSeen)r.all.push({lv:'hold',word:url?'(랜딩 URL 판독 실패)':'(랜딩 미제출)',why:'배너와 클릭 후 랜딩은 하나의 광고로 심의. 랜딩을 보지 못하면 판단 유보 (가이드 Q1)',fix:'랜딩 URL 또는 전체 화면 캡처'});
+    if(ai&&Array.isArray(ai.items))for(const it of ai.items){const t=String(it.text||'');if(!t)continue;
+      if(r.all.some(h=>h.word&&(h.word.includes(t)||t.includes(h.word))))continue;
+      r.all.push({lv:lvOf(it.outcome),word:t,where:it.where||'',why:(it.reason||'')+' · AI 판독',fix:it.fix||''})}
+    r.all=r.all.filter(h=>h.lv!=='pass');
+    r.c={rej:0,fix:0,hold:0};r.all.forEach(h=>r.c[h.lv]++);
+    let v=r.verdict;const base=r.c.rej?'rej':r.c.fix?'fix':r.c.hold?'hold':'pass';
+    if(RANK[base]>RANK[v])v=base;
+    if(ai&&RANK[lvOf(ai.overall)]>RANK[v])v=lvOf(ai.overall);
+    r.verdict=v;r.ai=ai;r.notes=notes;r.url=url;
+    render(r);
+  }finally{$('run').disabled=false;$('prog').hidden=true}
+};
+function render(r){
+  last=r;$('empty').hidden=true;$('out').hidden=false;
+  $('notes').innerHTML=r.notes.map(n=>`<div class="notice">${esc(n)}</div>`).join('');
+  const v=VT[r.verdict];$('verdict').className='verdict '+v[1];$('vv').textContent=v[0];$('vp').textContent=v[2];
+  $('counts').innerHTML=[['rej','반려'],['fix','보완요청'],['hold','유보']].map(([k,n])=>`<div><b style="color:var(--${k})">${r.c[k]}</b><span>${n}</span></div>`).join('')+`<div><b>${r.flagged}/${r.lines}</b><span>고칠 줄</span></div>`;
+  const s=$('aisum');if(r.ai&&r.ai.summary){s.hidden=false;s.textContent='AI 판독 요약: '+r.ai.summary}else s.hidden=true;
+  const ord={rej:0,fix:1,hold:2};
+  const rows=[...r.all].sort((a,b)=>ord[a.lv]-ord[b.lv]);
+  $('tb').innerHTML=rows.length?rows.map(h=>`<tr><td class="w">${esc(h.word)}${h.where?`<small>${esc(h.where)}</small>`:''}</td><td class="c"><span class="tag t-${h.lv}">${L[h.lv]}</span></td><td>${esc(h.why)}</td><td>${esc(h.fix)}</td></tr>`).join(''):'<tr><td colspan="4" class="c">걸린 항목이 없습니다</td></tr>';
+  $('mh').textContent=r.ai?'읽어 낸 문구 (AI 판독 + 직접 입력)':'입력한 문구';
+  const hs=[...r.hits].sort((a,b)=>a.idx-b.idx);let html='',p=0;
+  for(const h of hs){if(h.idx<p)continue;html+=esc(r.text.slice(p,h.idx))+`<mark class="${h.lv}" title="${esc(L[h.lv]+': '+h.why)}">${esc(h.word)}</mark>`;p=h.idx+h.word.length}
+  html+=esc(r.text.slice(p));$('marked').innerHTML=html.trim()?html:'<span style="color:var(--mute)">(문구 없음)</span>';
+  $('fixed').textContent=r.fixed||'(문구 없음)';
+  const d=new Date();const today=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  let t=`[의료광고 사전 필터] ${today} / ${$('media').selectedOptions[0].text} / ${$('region').selectedOptions[0].text}\n소재 ${draft.length}건, 랜딩 ${land.length?land.length+'건':r.url?'URL '+r.url:'미제출'}\n예상 결과: ${v[0]} (반려 ${r.c.rej} · 보완요청 ${r.c.fix} · 유보 ${r.c.hold})\n`;
+  if(r.ai&&r.ai.summary)t+=`요약: ${r.ai.summary}\n`;
+  t+='\n'+rows.map((h,i)=>`${i+1}. [${L[h.lv]}] ${h.word}${h.where?' ('+h.where+')':''} → ${h.fix} / ${h.why}`).join('\n');
+  t+=`\n\n소재 자동 수정안:\n${r.fixed}\n\n규제 필터: ${r.verdict==='pass'?'통과':r.verdict==='hold'?'병원 확인 필요':'수정 필요'}\n고지: 내부 사전 필터이며 공식 심의를 대신하지 않습니다.`;
+  $('report').value=t;
+}
+$('report').onclick=e=>e.target.select();
+$('copyr').onclick=async()=>{try{await navigator.clipboard.writeText($('report').value);$('copyr').textContent='복사됨'}catch(e){$('report').select();$('copyr').textContent='선택됨, Ctrl+C'}setTimeout(()=>$('copyr').textContent='복사',1600)};
+$('ex').onclick=()=>{$('copy').value='울쎄라 리프팅, 원장이 1:1로 책임집니다\n부작용 걱정 없는 비수술 리프팅\n10년 젊어지는 피부, 3,000건 노하우\n지금 문의하면 특별가 이벤트\n더 알아보기'};
+}
+</script>
+</body>
+</html>
